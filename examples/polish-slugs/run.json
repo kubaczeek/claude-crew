@@ -1,0 +1,17 @@
+{
+  "total_cost_usd": 0.9726992999999999,
+  "num_turns": 17,
+  "duration_ms": 194738,
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 42,
+      "outputTokens": 10474,
+      "costUSD": 0.7533142
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 36,
+      "outputTokens": 11672,
+      "costUSD": 0.21938510000000003
+    }
+  }
+}

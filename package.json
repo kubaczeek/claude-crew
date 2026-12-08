@@ -1,0 +1,8 @@
+{
+  "name": "claude-crew",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bash tests/run.sh && node --test demo/*.test.js"
+  }
+}

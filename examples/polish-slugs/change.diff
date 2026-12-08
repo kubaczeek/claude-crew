@@ -1,0 +1,61 @@
+diff --git a/demo/slug.js b/demo/slug.js
+index e113c02..115ec7c 100644
+--- a/demo/slug.js
++++ b/demo/slug.js
+@@ -1,7 +1,25 @@
+ // URL slugs for blog posts.
++const POLISH = {
++  'ą': 'a',
++  'ć': 'c',
++  'ę': 'e',
++  'ł': 'l',
++  'ń': 'n',
++  'ó': 'o',
++  'ś': 's',
++  'ź': 'z',
++  'ż': 'z',
++}
++
++// Decomposed Polish letters: base letter + combining mark. Only these pairs
++// are touched, so other accented letters keep their current behaviour.
++const POLISH_DECOMPOSED = /[ae]̨|[cnosz]́|ż/g
++
+ export function slugify(title) {
+   return title
+     .toLowerCase()
++    .replace(POLISH_DECOMPOSED, (pair) => pair[0])
++    .replace(/[ąćęłńóśźż]/g, (ch) => POLISH[ch])
+     .replace(/[^a-z0-9]+/g, '-')
+     .replace(/^-+|-+$/g, '')
+ }
+diff --git a/demo/slug.test.js b/demo/slug.test.js
+index ab2aea5..18b619a 100644
+--- a/demo/slug.test.js
++++ b/demo/slug.test.js
+@@ -9,3 +9,26 @@ test('lowercases and joins words with dashes', () => {
+ test('trims separators at the ends', () => {
+   assert.equal(slugify('  --Ship it!--  '), 'ship-it')
+ })
++
++const POLISH = 'Zażółć gęślą jaźń'
++
++test('transliterates Polish letters', () => {
++  assert.equal(slugify(POLISH), 'zazolc-gesla-jazn')
++})
++
++test('maps every Polish letter in both cases', () => {
++  assert.equal(slugify('ąćęłńóśźż'), 'acelnoszz')
++  assert.equal(slugify('ĄĆĘŁŃÓŚŹŻ'), 'acelnoszz')
++})
++
++test('transliterates decomposed Polish letters', () => {
++  const nfd = POLISH.normalize('NFD')
++  assert.notEqual(nfd, POLISH)
++  assert.equal(slugify(nfd), 'zazolc-gesla-jazn')
++})
++
++test('leaves other accented letters as they were', () => {
++  // precomposed e-grave, then e + combining grave
++  assert.equal(slugify('Crème Łódź'), 'cr-me-lodz')
++  assert.equal(slugify('Crème Łódź'), 'cre-me-lodz')
++})

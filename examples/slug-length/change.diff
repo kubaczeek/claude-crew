@@ -1,0 +1,48 @@
+diff --git a/demo/slug.js b/demo/slug.js
+index e113c02..c24a9a4 100644
+--- a/demo/slug.js
++++ b/demo/slug.js
+@@ -1,7 +1,14 @@
+ // URL slugs for blog posts.
++const MAX_LENGTH = 60
++
+ export function slugify(title) {
+-  return title
++  const slug = title
+     .toLowerCase()
+     .replace(/[^a-z0-9]+/g, '-')
+     .replace(/^-+|-+$/g, '')
++  if (slug.length <= MAX_LENGTH) return slug
++  // Cut at the last dash at or before index MAX_LENGTH, so a word ending
++  // exactly at MAX_LENGTH is kept. No dash: the first word is too long, cut it.
++  const dash = slug.lastIndexOf('-', MAX_LENGTH)
++  return slug.slice(0, dash === -1 ? MAX_LENGTH : dash)
+ }
+diff --git a/demo/slug.test.js b/demo/slug.test.js
+index ab2aea5..bd641b5 100644
+--- a/demo/slug.test.js
++++ b/demo/slug.test.js
+@@ -9,3 +9,23 @@ test('lowercases and joins words with dashes', () => {
+ test('trims separators at the ends', () => {
+   assert.equal(slugify('  --Ship it!--  '), 'ship-it')
+ })
++
++test('cuts a long slug to whole words', () => {
++  assert.equal(slugify('word '.repeat(20)), Array(12).fill('word').join('-'))
++})
++
++test('keeps a slug of exactly 60 characters', () => {
++  assert.equal(slugify('a'.repeat(58) + ' b'), 'a'.repeat(58) + '-b')
++})
++
++test('boundary cuts keep whole words and leave no trailing dash', () => {
++  assert.equal(slugify('a'.repeat(60) + ' bbb'), 'a'.repeat(60))
++  assert.equal(slugify('a'.repeat(59) + ' bb'), 'a'.repeat(59))
++  assert.equal(slugify('aaa ' + 'b'.repeat(57)), 'aaa')
++})
++
++test('cuts a first word longer than 60 and drops the rest', () => {
++  assert.equal(slugify('a'.repeat(80)), 'a'.repeat(60))
++  assert.equal(slugify('a'.repeat(61) + ' bbb'), 'a'.repeat(60))
++  assert.equal(slugify('a'.repeat(80) + ' bbb ccc'), 'a'.repeat(60))
++})
